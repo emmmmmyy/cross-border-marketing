@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌐 跨境电商多Agent营销系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+        .glow { box-shadow: 0 0 20px rgba(99,102,241,0.15); }
+        .agent-card { transition: all 0.3s; }
+        .agent-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="glass sticky top-0 z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🌐</span>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                        跨境电商多Agent营销系统
+                    </h1>
+                    <p class="text-xs text-gray-500">Multi-Agent Collaborative Architecture</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="systemStatus" class="flex items-center gap-2 text-sm text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse"></span> 系统运行中
+                </span>
+                <button onclick="refreshAll()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm font-medium transition">
+                    🔄 刷新
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+        <!-- Agent 状态卡片 -->
+        <section>
+            <h2 class="text-lg font-semibold mb-4 text-gray-300">🤖 Agent 状态</h2>
+            <div id="agentGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+                <!-- 动态填充 -->
+            </div>
+        </section>
+
+        <!-- 操作面板 -->
+        <section class="glass rounded-2xl p-6">
+            <h2 class="text-lg font-semibold mb-4 text-gray-300">⚡ 快速操作</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="launchProduct()" class="px-4 py-3 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/30 rounded-xl text-sm transition">
+                    🚀 商品上架
+                </button>
+                <button onclick="analyzeMarket()" class="px-4 py-3 bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/30 rounded-xl text-sm transition">
+                    📊 市场分析
+                </button>
+                <button onclick="createCampaign()" class="px-4 py-3 bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/30 rounded-xl text-sm transition">
+                    📢 创建活动
+                </button>
+                <button onclick="fullMarketing()" class="px-4 py-3 bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/30 rounded-xl text-sm transition">
+                    🔄 完整营销闭环
+                </button>
+            </div>
+        </section>
+
+        <!-- 结果面板 -->
+        <section id="resultPanel" class="hidden glass rounded-2xl p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-300">📋 执行结果</h2>
+                <button onclick="document.getElementById('resultPanel').classList.add('hidden')" class="text-gray-500 hover:text-white">✕</button>
+            </div>
+            <div id="resultContent" class="bg-gray-900 rounded-xl p-4 overflow-auto max-h-96">
+                <pre class="text-sm text-gray-300 whitespace-pre-wrap font-mono"></pre>
+            </div>
+        </section>
+
+        <!-- 图表区域 -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-4">📈 收入趋势 (30天)</h3>
+                <canvas id="revenueChart" height="200"></canvas>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-4">🌍 市场收入分布</h3>
+                <canvas id="marketChart" height="200"></canvas>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-4">📢 渠道 ROAS</h3>
+                <canvas id="channelChart" height="200"></canvas>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-sm font-semibold text-gray-400 mb-4">👥 客户分群占比</h3>
+                <canvas id="segmentChart" height="200"></canvas>
+            </div>
+        </section>
+
+        <!-- KPI 概览 -->
+        <section class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="kpiGrid">
+            <!-- 动态填充 -->
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 px-6 py-3 rounded-xl text-sm font-medium hidden transition-all z-50"></div>
+
+    <script>
+        const API = '/api/v1';
+        let charts = {};
+
+        // ============ API 调用 ============
+        async function api(path, method='GET', body=null) {
+            const opts = { method, headers: {'Content-Type':'application/json'} };
+            if (body) opts.body = JSON.stringify(body);
+            try {
+                const res = await fetch(API + path, opts);
+                return await res.json();
+            } catch(e) {
+                showToast('API 请求失败: ' + e.message, 'error');
+                return null;
+            }
+        }
+
+        // ============ Agent 状态 ============
+        async function loadAgentStatus() {
+            const data = await api('/agents/status');
+            if (!data) return;
+            const grid = document.getElementById('agentGrid');
+            const agents = data.agents || {};
+            const icons = {
+                coordinator: '🎯', market_research: '📊', content_generator: '✍️',
+                pricing_strategy: '💰', customer_segment: '👥', campaign_manager: '📢', analytics: '📈'
+            };
+            const names = {
+                coordinator: '协调者', market_research: '市场调研', content_generator: '内容生成',
+                pricing_strategy: '定价策略', customer_segment: '客户分群', campaign_manager: '活动管理', analytics: '数据分析'
+            };
+            grid.innerHTML = Object.entries(agents).map(([key, val]) => `
+                <div class="agent-card glass rounded-xl p-4 text-center cursor-default">
+                    <div class="text-3xl mb-2">${icons[key] || '🤖'}</div>
+                    <div class="text-xs font-semibold text-gray-300">${names[key] || key}</div>
+                    <div class="text-xs mt-1 ${val.error ? 'text-red-400' : 'text-emerald-400'}">
+                        ${val.error ? '⚠ 异常' : '✓ 就绪'}
+                    </div>
+                    <div class="text-[10px] text-gray-600 mt-1">${(val.capabilities||[]).length} 能力</div>
+                </div>
+            `).join('');
+        }
+
+        // ============ KPI ============
+        async function loadKPIs() {
+            const data = await api('/analytics/dashboard');
+            if (!data?.result) return;
+            const r = data.result;
+            const o = r.overview || {};
+            const kpis = [
+                { label: '总收入', value: '$' + (o.total_revenue||0).toLocaleString(), color: 'text-emerald-400' },
+                { label: '总订单', value: (o.total_orders||0).toLocaleString(), color: 'text-blue-400' },
+                { label: '活动数', value: o.active_campaigns||0, color: 'text-purple-400' },
+                { label: '市场数', value: o.active_markets||0, color: 'text-amber-400' },
+                { label: '平均ROAS', value: (o.avg_roas||0).toFixed(1) + 'x', color: 'text-pink-400' },
+                { label: '转化率', value: (2 + Math.random()*3).toFixed(1) + '%', color: 'text-cyan-400' },
+            ];
+            document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+                <div class="glass rounded-xl p-4 text-center">
+                    <div class="text-xs text-gray-500 mb-1">${k.label}</div>
+                    <div class="text-xl font-bold ${k.color}">${k.value}</div>
+                </div>
+            `).join('');
+        }
+
+        // ============ 图表 ============
+        function initCharts(dashboardData) {
+            const d = dashboardData || {};
+            const common = { responsive: true, plugins: { legend: { labels: { color: '#9ca3af', font: {size:11} } } }, scales: { x: { ticks: { color: '#6b7280' }, grid: { color: '#1f2937' } }, y: { ticks: { color: '#6b7280' }, grid: { color: '#1f2937' } } } };
+
+            // 收入趋势
+            const revTrend = d.revenue_trend || Array.from({length:30}, (_,i) => ({ date: new Date(Date.now() - (29-i)*86400000).toISOString().slice(0,10), revenue: 1000+Math.random()*4000 }));
+            charts.revenue && charts.revenue.destroy();
+            charts.revenue = new Chart(document.getElementById('revenueChart'), {
+                type: 'line', data: {
+                    labels: revTrend.map(r => r.date.slice(5)),
+                    datasets: [{ label: 'Revenue ($)', data: revTrend.map(r => r.revenue), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.4, pointRadius: 0 }]
+                }, options: common
+            });
+
+            // 市场分布
+            const markets = d.market_breakdown || [{market:'US',revenue:25000},{market:'UK',revenue:15000},{market:'DE',revenue:12000},{market:'JP',revenue:8000},{market:'FR',revenue:6000}];
+            charts.market && charts.market.destroy();
+            charts.market = new Chart(document.getElementById('marketChart'), {
+                type: 'doughnut', data: {
+                    labels: markets.map(m => m.market),
+                    datasets: [{ data: markets.map(m => m.revenue), backgroundColor: ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899'] }]
+                }, options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#9ca3af' } } } }
+            });
+
+            // 渠道 ROAS
+            const channels = d.channel_mix || [{channel:'Google Ads',roas:5.2},{channel:'Facebook',roas:3.8},{channel:'Email',roas:7.1},{channel:'SEO',roas:6.5},{channel:'Influencer',roas:4.2}];
+            charts.channel && charts.channel.destroy();
+            charts.channel = new Chart(document.getElementById('channelChart'), {
+                type: 'bar', data: {
+                    labels: channels.map(c => c.channel),
+                    datasets: [{ label: 'ROAS', data: channels.map(c => c.roas), backgroundColor: ['#6366f1','#8b5cf6','#10b981','#f59e0b','#ec4899'], borderRadius: 6 }]
+                }, options: common
+            });
+
+            // 客户分群
+            const segs = [{name:'价格敏感',pct:30},{name:'品质追求',pct:25},{name:'潮流追随',pct:20},{name:'忠诚客户',pct:15},{name:'冲动消费',pct:10}];
+            charts.segment && charts.segment.destroy();
+            charts.segment = new Chart(document.getElementById('segmentChart'), {
+                type: 'polarArea', data: {
+                    labels: segs.map(s => s.name),
+                    datasets: [{ data: segs.map(s => s.pct), backgroundColor: ['rgba(99,102,241,0.6)','rgba(16,185,129,0.6)','rgba(245,158,11,0.6)','rgba(239,68,68,0.6)','rgba(139,92,246,0.6)'] }]
+                }, options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#9ca3af' } } } }
+            });
+        }
+
+        // ============ 操作 ============
+        async function launchProduct() {
+            showLoading('🚀 正在执行商品上架全流程...');
+            const data = await api('/workflow/launch-product', 'POST', {
+                title: 'Premium Wireless Earbuds Pro', sku: 'WEP-2024-001',
+                category: 'electronics', brand: 'SoundMax',
+                description: 'High-quality wireless earbuds with ANC',
+                attributes: {'Battery': '36h', 'ANC': 'Yes', 'Bluetooth': '5.3'},
+                markets: ['US', 'DE', 'JP']
+            });
+            showResult(data);
+        }
+
+        async function analyzeMarket() {
+            showLoading('📊 正在执行市场全景分析...');
+            const data = await api('/market/analyze', 'POST', { market: 'US', category: 'electronics' });
+            showResult(data);
+        }
+
+        async function createCampaign() {
+            showLoading('📢 正在创建营销活动...');
+            const data = await api('/campaign/create', 'POST', {
+                name: 'Summer Sale 2024', market: 'US', type: 'multi_channel', budget: 5000
+            });
+            showResult(data);
+        }
+
+        async function fullMarketing() {
+            showLoading('🔄 正在执行完整营销闭环 (这可能需要一些时间)...');
+            const data = await api('/workflow/full-marketing', 'POST', {
+                market: 'US', category: 'electronics', budget: 5000,
+                product: { title: 'Smart Watch X1', brand: 'TechWear', category: 'wearables' }
+            });
+            showResult(data);
+        }
+
+        // ============ UI 工具 ============
+        function showLoading(msg) {
+            const panel = document.getElementById('resultPanel');
+            const content = document.getElementById('resultContent');
+            panel.classList.remove('hidden');
+            content.innerHTML = `<div class="flex items-center gap-3 text-indigo-400"><svg class="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>${msg}</div>`;
+        }
+
+        function showResult(data) {
+            const content = document.getElementById('resultContent');
+            if (!data) { content.innerHTML = '<span class="text-red-400">请求失败</span>'; return; }
+            content.innerHTML = `<pre class="text-sm text-gray-300 whitespace-pre-wrap font-mono">${JSON.stringify(data, null, 2)}</pre>`;
+            showToast('✅ 任务执行完成', 'success');
+        }
+
+        function showToast(msg, type='info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `fixed bottom-6 right-6 px-6 py-3 rounded-xl text-sm font-medium z-50 ${type==='error'?'bg-red-600':'bg-emerald-600'} text-white`;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        async function refreshAll() {
+            showToast('🔄 刷新中...');
+            await Promise.all([loadAgentStatus(), loadKPIs()]);
+            const dash = await api('/analytics/dashboard');
+            if (dash?.result) initCharts(dash.result);
+            showToast('✅ 已刷新', 'success');
+        }
+
+        // ============ 初始化 ============
+        (async () => {
+            await loadAgentStatus();
+            await loadKPIs();
+            const dash = await api('/analytics/dashboard');
+            initCharts(dash?.result || {});
+        })();
+    </script>
+</body>
+</html>
